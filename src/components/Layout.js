@@ -143,63 +143,65 @@ export default function Layout() {
               </NavLink>
             )}
 
-            <div className="nav-group">
-              <button
-                className={`nav-group-toggle ${manageOpen ? "open" : ""}`}
-                onClick={() => setManageOpen(!manageOpen)}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <MenuIcon name="manage" />
-                  <span>จัดการข้อมูล</span>
-                </div>
-                <ChevronIcon open={manageOpen} />
-              </button>
+            {["customers", "products", "banks", "employees"].some(canSee) && (
+              <div className="nav-group">
+                <button
+                  className={`nav-group-toggle ${manageOpen ? "open" : ""}`}
+                  onClick={() => setManageOpen(!manageOpen)}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <MenuIcon name="manage" />
+                    <span>จัดการข้อมูล</span>
+                  </div>
+                  <ChevronIcon open={manageOpen} />
+                </button>
 
-              {manageOpen && (
-                <div className="nav-sub">
-                  {canSee("customers") && (
-                    <NavLink
-                      to="/customers"
-                      className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <MenuIcon name="customers" />
-                      <span>ลูกค้า</span>
-                    </NavLink>
-                  )}
-                  {canSee("products") && (
-                    <NavLink
-                      to="/products"
-                      className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <MenuIcon name="products" />
-                      <span>สินค้า</span>
-                    </NavLink>
-                  )}
-                  {canSee("banks") && (
-                    <NavLink
-                      to="/banks"
-                      className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <MenuIcon name="banks" />
-                      <span>รายการธนาคาร</span>
-                    </NavLink>
-                  )}
-                  {canSee("employees") && (
-                    <NavLink
-                      to="/employees"
-                      className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <MenuIcon name="employees" />
-                      <span>พนักงาน</span>
-                    </NavLink>
-                  )}
-                </div>
-              )}
-            </div>
+                {manageOpen && (
+                  <div className="nav-sub">
+                    {canSee("customers") && (
+                      <NavLink
+                        to="/customers"
+                        className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        <MenuIcon name="customers" />
+                        <span>ลูกค้า</span>
+                      </NavLink>
+                    )}
+                    {canSee("products") && (
+                      <NavLink
+                        to="/products"
+                        className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        <MenuIcon name="products" />
+                        <span>สินค้า</span>
+                      </NavLink>
+                    )}
+                    {canSee("banks") && (
+                      <NavLink
+                        to="/banks"
+                        className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        <MenuIcon name="banks" />
+                        <span>รายการธนาคาร</span>
+                      </NavLink>
+                    )}
+                    {canSee("employees") && (
+                      <NavLink
+                        to="/employees"
+                        className={({ isActive }) => `nav-sub-item ${isActive ? "active" : ""}`}
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        <MenuIcon name="employees" />
+                        <span>พนักงาน</span>
+                      </NavLink>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {canSee("reports") && (
               <NavLink

@@ -25,10 +25,9 @@ export const AuthProvider = ({ children }) => {
 
   const canSee = (menu) => {
     if (!user) return false;
-    if (user.role === "admin" || user.role === "suser") return true;
-    // user role: limited menus
-    const allowed = ["sales", "history", "customers", "products"];
-    return allowed.includes(menu);
+    if (user.role === "suser") return true;
+    if (user.role === "admin") return menu !== "reports" && menu !== "salary";
+    return menu === "sales" || menu === "history";
   };
 
   return (
