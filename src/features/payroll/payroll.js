@@ -19,14 +19,14 @@ export function parseDateTime(raw) {
   return isNaN(d2) ? null : d2;
 }
 
-export function normalizeName(s) {
+function normalizeName(s) {
   return String(s || "")
     .trim()
     .replace(/\s+/g, "")
     .replace(/^(นาย|นาง|นางสาว|น\.ส\.|ด\.ช\.|ด\.ญ\.)/, "");
 }
 
-export function levenshtein(a, b) {
+function levenshtein(a, b) {
   const m = a.length,
     n = b.length;
   if (m === 0) return n;

@@ -1,7 +1,7 @@
 // All reporting dates use Thailand time, independent of the browser timezone.
-export const DAY = 86400000;
-export const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
-export const money = (value) => Math.round((number(value) + Number.EPSILON) * 100) / 100;
+const DAY = 86400000;
+const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+const money = (value) => Math.round((number(value) + Number.EPSILON) * 100) / 100;
 export const dateKey = (value) => {
   const date = new Date(value);
   return value && !Number.isNaN(date.getTime())

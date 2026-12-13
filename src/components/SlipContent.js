@@ -2,10 +2,9 @@ import { slipBoxes, slipGroups, slipBoxCount, SELLER } from "../features/sales/s
 // src/components/SlipContent.js
 // Shared delivery slip — used by both Sales.js and History.js
 import React from "react";
-export { buildPrintHTML } from "../features/sales/slipPrint";
 
 // ─── Shared items table ──────────────────────────────────────────
-export function SlipItemsTable({ boxes }) {
+function SlipItemsTable({ boxes }) {
   return (
     <table
       style={{
@@ -466,5 +465,3 @@ export function SlipContent({ sale, createdBy }) {
 }
 
 // ─── Shared print function ───────────────────────────────────────
-
-export const SELLER_INFO = SELLER;

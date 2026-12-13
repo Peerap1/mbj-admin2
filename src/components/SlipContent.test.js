@@ -1,4 +1,4 @@
-import { buildPrintHTML } from "./SlipContent";
+import { buildPrintHTML } from "../features/sales/slipPrint";
 
 test("printing escapes customer and product HTML while retaining order and province", () => {
   const html = buildPrintHTML(

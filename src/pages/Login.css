@@ -189,10 +189,3 @@
   border-color: rgba(255, 255, 255, 0.3);
   border-top-color: white;
 }
-
-.login-footer {
-  text-align: center;
-  margin-top: 24px;
-  font-size: var(--text-caption);
-  color: var(--text-muted);
-}
