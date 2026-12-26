@@ -8,6 +8,7 @@ import Sales from "./pages/Sales";
 import History from "./pages/History";
 import Customers from "./pages/Customers";
 import Products from "./pages/Products";
+import Inventory from "./pages/Inventory";
 import Banks from "./pages/Banks";
 import Employees from "./pages/Employees";
 import Salary from "./pages/Salary";
@@ -38,6 +39,14 @@ function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="/sales" replace />} />
+        <Route
+          path="inventory"
+          element={
+            <PrivateRoute menuKey="inventory">
+              <Inventory />
+            </PrivateRoute>
+          }
+        />
         <Route
           path="sales"
           element={

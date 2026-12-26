@@ -31,6 +31,18 @@ const MenuIcon = ({ name }) => {
         <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
       </svg>
     ),
+    inventory: (
+      <svg
+        viewBox="0 0 20 20"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      >
+        <path d="M2 18V7l8-5 8 5v11H2ZM6 18V9h8v9M6 12h8M6 15h8" />
+      </svg>
+    ),
     products: (
       <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
         <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4zM3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
@@ -143,6 +155,16 @@ export default function Layout() {
               </NavLink>
             )}
 
+            {canSee("inventory") && (
+              <NavLink
+                to="/inventory"
+                className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <MenuIcon name="inventory" />
+                <span>คลังสินค้า</span>
+              </NavLink>
+            )}
             {["customers", "products", "banks", "employees"].some(canSee) && (
               <div className="nav-group">
                 <button
