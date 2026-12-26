@@ -1,9 +1,10 @@
 import useCollection from "../hooks/useCollection";
 import PaymentModal from "../features/sales/PaymentModal";
 // src/pages/History.js
-import React, { useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { getSales, deleteSale, updateSale, getBanks } from "../firebase/database";
+import React, { useState, useCallback } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useSearchParams } from "react-router-dom";
+import { getSales, getSalesBySeller, deleteSale, updateSale, getBanks } from "../firebase/database";
 import SlipModal from "../features/sales/SlipModal";
 import usePagination from "../hooks/usePagination";
 import Pagination from "../components/ui/Pagination";
@@ -12,24 +13,37 @@ import "./History.css";
 // ─── Payment modal ──────────────────────────────────────────────
 
 export default function History() {
+  const { user } = useAuth();
+  if (!user || (user.role !== "suser" && !user.username?.trim())) return null;
+  return <SalesHistory key={JSON.stringify([user.role, user.username])} user={user} />;
+}
+
+function SalesHistory({ user }) {
+  const { role, username } = user;
+  const subscribe = useCallback(
+    (callback, onError) => {
+      if (role === "suser") return getSales(callback, onError);
+      return getSalesBySeller(
+        username,
+        (rows) => callback(rows.filter((row) => row.createdBy === username)),
+        onError,
+      );
+    },
+    [role, username],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedOrder = searchParams.get("order");
-  const { data: sales, loading: salesLoading, error: salesError } = useCollection(getSales);
+  const { data: sales, loading: salesLoading, error: salesError } = useCollection(subscribe);
   const { data: banks, loading: banksLoading, error: banksError } = useCollection(getBanks);
   const [search, setSearch] = useState("");
-  const [slipSale, setSlipSale] = useState(null);
+  const [slipId, setSlipId] = useState(null);
+  const slipSale = sales.find((sale) => sale.id === (slipId || requestedOrder));
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [payModal, setPayModal] = useState(null);
 
-  useEffect(() => {
-    if (requestedOrder) {
-      const sale = sales.find((item) => item.id === requestedOrder);
-      if (sale) setSlipSale(sale);
-    }
-  }, [requestedOrder, sales]);
   const closeSlip = () => {
-    setSlipSale(null);
+    setSlipId(null);
     if (requestedOrder) setSearchParams({}, { replace: true });
   };
 
@@ -148,18 +162,7 @@ export default function History() {
                     >
                       {pagination.offset + i + 1}
                     </td>
-                    <td title={sale.customerName}>
-                      {sale.customerId ? (
-                        <Link
-                          className="btn btn-link analysis-link"
-                          to={`/customers/${sale.customerId}`}
-                        >
-                          {sale.customerName || "-"}
-                        </Link>
-                      ) : (
-                        <strong>{sale.customerName || "-"}</strong>
-                      )}
-                    </td>
+                    <td title={sale.customerName}>{sale.customerName || "-"}</td>
                     <td className="history-amount">
                       <strong style={{ color: "var(--primary)" }}>
                         {Number(sale.total || 0).toLocaleString("th-TH", {
@@ -200,7 +203,7 @@ export default function History() {
                         <button
                           className="btn btn-secondary btn-sm btn-icon-only"
                           aria-label="ใบส่งของ/ใบเสร็จ"
-                          onClick={() => setSlipSale(sale)}
+                          onClick={() => setSlipId(sale.id)}
                         >
                           <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
                             <path

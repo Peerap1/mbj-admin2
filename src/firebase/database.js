@@ -1,5 +1,15 @@
 import { db } from "./config";
-import { ref, set, get, push, runTransaction } from "firebase/database";
+import {
+  ref,
+  set,
+  get,
+  push,
+  runTransaction,
+  query,
+  orderByChild,
+  equalTo,
+  onValue,
+} from "firebase/database";
 import { createCollection } from "./collection";
 const nextCode = async (counter, prefix, width) => {
   const result = await runTransaction(
@@ -62,6 +72,20 @@ export const addBank = banks.add;
 
 const sales = createCollection("sales");
 export const getSales = sales.subscribe;
+export function getSalesBySeller(username, callback, onError) {
+  const ownSales = query(ref(db, "sales"), orderByChild("createdBy"), equalTo(username));
+  return onValue(
+    ownSales,
+    (snapshot) => {
+      const rows = [];
+      snapshot.forEach((child) => {
+        rows.push({ ...child.val(), id: child.key });
+      });
+      callback(rows);
+    },
+    onError,
+  );
+}
 export const updateSale = sales.update;
 export const deleteSale = sales.remove;
 

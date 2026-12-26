@@ -37,13 +37,6 @@
 .history-list .history-table :is(th, td):is(:nth-child(3), :last-child) {
   text-align: right;
 }
-.history-list .analysis-link {
-  display: block;
-  padding: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-}
 .history-list .status-toggle {
   min-width: 94px;
   justify-content: center;

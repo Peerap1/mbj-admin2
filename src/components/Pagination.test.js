@@ -5,6 +5,9 @@ import CrudPage from "./CrudPage";
 import History from "../pages/History";
 import { getSales, getBanks } from "../firebase/database";
 
+jest.mock("../context/AuthContext", () => ({
+  useAuth: () => ({ user: { role: "suser" } }),
+}));
 jest.mock("../firebase/database", () => ({
   getSales: jest.fn(),
   getBanks: jest.fn(),
