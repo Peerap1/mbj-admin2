@@ -11,6 +11,7 @@ export function moveStock(item, key, entry) {
   if (
     !item ||
     item.deletedAt ||
+    item.deleting ||
     item.unit !== entry.unit ||
     item.moves?.[key] ||
     !(entry.quantity > 0) ||

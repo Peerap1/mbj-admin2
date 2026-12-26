@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { push, ref, runTransaction, serverTimestamp } from "firebase/database";
 import { db } from "../firebase/config";
-import { createCollection } from "../firebase/collection";
+import {
+  addInventory,
+  archiveMoves,
+  subscribeInventory,
+  subscribeMoves,
+  removeInventory,
+} from "../firebase/inventory";
 import useCollection from "../hooks/useCollection";
 import { useAuth } from "../context/AuthContext";
 import Modal from "../components/ui/Modal";
@@ -9,7 +15,6 @@ import ConfirmDialog from "../components/ui/ConfirmDialog";
 import { compareInventory, status, moveStock } from "../utils/inventory";
 import "./Inventory.css";
 
-const inventory = createCollection("inventory");
 const titles = {
   add: "เพิ่มสินค้า",
   edit: "แก้ไขสินค้า",
@@ -78,7 +83,15 @@ function PriceChart({ moves }) {
 }
 
 function Details({ item }) {
-  const moves = Object.values(item.moves || {}).sort((a, b) => b.time - a.time);
+  const subscribe = React.useCallback(
+    (next, fail) => subscribeMoves(item.id, next, fail),
+    [item.id],
+  );
+  const { data, loading, error } = useCollection(subscribe);
+  if (loading || error) return <p role="status">{error || "กำลังโหลดประวัติ…"}</p>;
+  const byId = new Map(data.map((move) => [move.id, move]));
+  for (const [key, move] of Object.entries(item.moves || {})) byId.set(key, move);
+  const moves = Array.from(byId.values()).sort((a, b) => b.time - a.time);
   return (
     <>
       <p>
@@ -235,6 +248,11 @@ function InventoryForm({ mode, item, items, select, close }) {
         });
         if (!result.committed)
           return setError("ยอดไม่เพียงพอหรือข้อมูลสินค้าเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง");
+        // The balance is already committed. Never ask the user to resubmit
+        // if archiving fails: the next inventory subscription will retry it.
+        await archiveMoves(item.id, { [key]: result.snapshot.val().moves[key] }).catch(() =>
+          console.warn("Inventory archive deferred"),
+        );
       } else {
         const values = {
           name: data.name.trim(),
@@ -256,11 +274,14 @@ function InventoryForm({ mode, item, items, select, close }) {
         if (item) {
           const result = await runTransaction(
             ref(db, "inventory/" + item.id),
-            (current) => (current && !current.deletedAt ? { ...current, ...values } : undefined),
+            (current) =>
+              current && !current.deletedAt && !current.deleting
+                ? { ...current, ...values }
+                : undefined,
             { applyLocally: false },
           );
           if (!result.committed) return setError("ไม่พบสินค้าในคลัง");
-        } else await inventory.add({ ...values, stock: 0 });
+        } else await addInventory({ ...values, stock: 0 });
       }
       close();
     } catch {
@@ -277,7 +298,7 @@ function InventoryForm({ mode, item, items, select, close }) {
             <>
               <StockPicker
                 item={item}
-                items={items}
+                items={items.filter((p) => !p.deleting)}
                 onSelect={(id) => {
                   select(id);
                   setError("");
@@ -318,7 +339,7 @@ function InventoryForm({ mode, item, items, select, close }) {
                   placeholder="เช่น ชิ้น กิโลกรัม"
                 />
               </label>
-              {item?.moves && (
+              {item && (
                 <small>การแก้ไขหน่วยจะไม่แปลงยอดคงเหลือ ประวัติเดิมจะเก็บหน่วยเดิมไว้</small>
               )}
               {["first", "second"].map((key, i) => (
@@ -352,7 +373,7 @@ function InventoryForm({ mode, item, items, select, close }) {
 }
 
 export default function Inventory() {
-  const { data: all, loading, error } = useCollection(inventory.subscribe);
+  const { data: all, loading, error } = useCollection(subscribeInventory);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState("");
   const items = all.filter((p) => !p.deletedAt);
@@ -369,22 +390,7 @@ export default function Inventory() {
     if (saving || !item) return;
     setSaving(true);
     try {
-      const result = await runTransaction(
-        ref(db, "inventory/" + item.id),
-        (current) => {
-          if (
-            !current ||
-            current.deletedAt ||
-            current.stock !== item.stock ||
-            current.name !== item.name ||
-            current.unit !== item.unit
-          )
-            return;
-          return null;
-        },
-        { applyLocally: false },
-      );
-      if (result.committed) close();
+      if (await removeInventory(item)) close();
       else setFailure("ข้อมูลเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง");
     } catch {
       setFailure("บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง");
@@ -457,7 +463,9 @@ export default function Inventory() {
                       <strong>{num(p.stock)}</strong>
                     </td>
                     <td>
-                      <span className={"badge badge-" + state.badge}>{state.label}</span>
+                      <span className={"badge badge-" + state.badge}>
+                        {p.deleting ? "รอลบ · กดลบเพื่อดำเนินการต่อ" : state.label}
+                      </span>
                     </td>
                     <td>
                       <div className="inventory-actions">
@@ -484,6 +492,7 @@ export default function Inventory() {
                         <button
                           className="btn btn-secondary btn-sm btn-icon-only"
                           title="แก้ไข"
+                          disabled={!!p.deleting}
                           aria-label="แก้ไข"
                           onClick={() => show("edit")}
                         >

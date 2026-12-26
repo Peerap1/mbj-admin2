@@ -1,8 +1,8 @@
 import { canAccessMenu } from "./AuthContext";
 
 const basic = ["sales", "history", "inventory"];
-const admin = [...basic, "customers", "products"];
-const all = [...admin, "banks", "employees", "reports", "salary"];
+const admin = [...basic, "products"];
+const all = [...admin, "customers", "banks", "employees", "reports", "salary"];
 
 test.each([
   ["suser", all],

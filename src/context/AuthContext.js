@@ -1,12 +1,13 @@
 // src/context/AuthContext.js
 import React, { createContext, useContext, useState } from "react";
+import { clearSessionData } from "../firebase/dataCache";
 
 const AuthContext = createContext(null);
 
 export function canAccessMenu(role, menu) {
   if (role === "suser") return true;
   if (menu === "inventory") return role === "admin" || role === "user";
-  if (menu === "customers" || menu === "products") return role === "admin";
+  if (menu === "products") return role === "admin";
   return menu === "sales" || menu === "history";
 }
 
@@ -21,11 +22,13 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = (userData) => {
+    clearSessionData();
     setUser(userData);
     sessionStorage.setItem("mbj_user", JSON.stringify(userData));
   };
 
   const logout = () => {
+    clearSessionData();
     setUser(null);
     sessionStorage.removeItem("mbj_user");
   };
