@@ -99,7 +99,7 @@ export default function History() {
           />
         </div>
 
-        <div className="table-wrapper">
+        <div className="table-wrapper history-list">
           <table className="history-table">
             <colgroup>
               <col className="history-col-number" />
@@ -114,11 +114,11 @@ export default function History() {
               <tr>
                 <th>#</th>
                 <th>ลูกค้า</th>
-                <th>ยอดรวม</th>
+                <th>ยอดรวม (บาท)</th>
                 <th>ผู้ขาย</th>
                 <th>วันที่</th>
                 <th>สถานะ</th>
-                <th></th>
+                <th>จัดการ</th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +138,7 @@ export default function History() {
                 </tr>
               ) : (
                 pagination.items.map((sale, i) => (
-                  <tr key={sale.id}>
+                  <tr key={sale.id} className="history-row">
                     <td
                       style={{
                         color: "var(--text-muted)",
@@ -148,7 +148,7 @@ export default function History() {
                     >
                       {pagination.offset + i + 1}
                     </td>
-                    <td>
+                    <td title={sale.customerName}>
                       {sale.customerId ? (
                         <Link
                           className="btn btn-link analysis-link"
@@ -160,12 +160,15 @@ export default function History() {
                         <strong>{sale.customerName || "-"}</strong>
                       )}
                     </td>
-                    <td style={{ maxWidth: "none" }}>
+                    <td className="history-amount">
                       <strong style={{ color: "var(--primary)" }}>
-                        {Number(sale.total || 0).toLocaleString()}
+                        {Number(sale.total || 0).toLocaleString("th-TH", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </strong>
                     </td>
-                    <td>{sale.createdBy || "-"}</td>
+                    <td title={sale.createdBy}>{sale.createdBy || "-"}</td>
                     <td>
                       {sale.createdAt
                         ? new Date(sale.createdAt).toLocaleDateString("th-TH", {
@@ -193,7 +196,7 @@ export default function History() {
                       )}
                     </td>
                     <td style={{ maxWidth: "none" }}>
-                      <div style={{ display: "flex", gap: 5 }}>
+                      <div className="history-actions">
                         <button
                           className="btn btn-secondary btn-sm btn-icon-only"
                           aria-label="ใบส่งของ/ใบเสร็จ"

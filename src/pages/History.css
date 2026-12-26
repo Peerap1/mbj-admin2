@@ -1,51 +1,126 @@
+.history-list {
+  container-type: inline-size;
+}
 .history-table {
   table-layout: fixed;
-  min-width: 980px;
-}
-
-.history-col-number {
-  width: 56px;
-}
-
-.history-col-total {
-  width: 120px;
-}
-
-.history-col-seller {
-  width: 140px;
-}
-
-.history-col-date {
-  width: 160px;
-}
-
-.history-col-status {
-  width: 140px;
-}
-
-.history-col-actions {
-  width: 100px;
-}
-
-.table-wrapper .history-table tbody td {
-  max-width: none;
-}
-
-.history-table th:nth-child(1),
-.history-table td:nth-child(1),
-.history-table th:nth-child(5),
-.history-table td:nth-child(5),
-.history-table th:nth-child(6),
-.history-table td:nth-child(6) {
-  text-align: center;
-}
-
-.history-table th:nth-child(3),
-.history-table td:nth-child(3) {
-  text-align: right;
+  min-width: 800px;
   font-variant-numeric: tabular-nums;
 }
+.history-col-number {
+  width: 6%;
+}
+.history-col-total {
+  width: 17%;
+}
+.history-col-seller {
+  width: 15%;
+}
+.history-col-date {
+  width: 13%;
+}
+.history-col-status {
+  width: 15%;
+}
+.history-col-actions {
+  width: 98px;
+}
 
-.history-table td:last-child > div {
+.history-list .history-table :is(th, td) {
+  padding-inline: 10px;
+  max-width: none;
+}
+.history-list
+  .history-table
+  :is(th, td):is(:first-child, :nth-child(4), :nth-child(5), :nth-child(6)) {
+  text-align: center;
+}
+.history-list .history-table :is(th, td):is(:nth-child(3), :last-child) {
+  text-align: right;
+}
+.history-list .analysis-link {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.history-list .status-toggle {
+  min-width: 94px;
   justify-content: center;
+}
+.history-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+@container (max-width: 799px) {
+  .history-list .history-table,
+  .history-table tbody,
+  .history-table tr {
+    display: block;
+    min-width: 0;
+  }
+  .history-table colgroup {
+    display: none;
+  }
+  .history-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .history-table tr.history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "customer amount" "seller date" "payment actions";
+    gap: 6px 10px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .history-table tr.history-row:last-child {
+    border-bottom: 0;
+  }
+  .history-list .history-table .history-row td:nth-child(n) {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .history-list .history-table .history-row td:first-child {
+    display: none;
+  }
+  .history-row td:nth-child(2) {
+    grid-area: customer;
+  }
+  .history-list .history-table .history-row .history-amount:nth-child(3) {
+    grid-area: amount;
+    text-align: right;
+  }
+  .history-amount::before {
+    content: "฿ ";
+    color: var(--primary);
+  }
+  .history-row td:nth-child(4),
+  .history-row td:nth-child(5) {
+    font-size: var(--text-caption);
+    color: var(--text-secondary);
+  }
+  .history-row td:nth-child(4) {
+    grid-area: seller;
+  }
+  .history-row td:nth-child(4)::before {
+    content: "ผู้ขาย ";
+  }
+  .history-row td:nth-child(5) {
+    grid-area: date;
+    justify-self: end;
+  }
+  .history-row td:nth-child(6) {
+    grid-area: payment;
+  }
+  .history-row td:last-child {
+    grid-area: actions;
+  }
 }
