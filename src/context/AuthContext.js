@@ -3,6 +3,13 @@ import React, { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext(null);
 
+export function canAccessMenu(role, menu) {
+  if (role === "suser") return true;
+  if (menu === "inventory") return role === "admin" || role === "user";
+  if (menu === "customers" || menu === "products") return role === "admin";
+  return menu === "sales" || menu === "history";
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
@@ -23,12 +30,7 @@ export const AuthProvider = ({ children }) => {
     sessionStorage.removeItem("mbj_user");
   };
 
-  const canSee = (menu) => {
-    if (!user) return false;
-    if (user.role === "suser") return true;
-    if (user.role === "admin") return menu !== "reports" && menu !== "salary";
-    return menu === "sales" || menu === "history";
-  };
+  const canSee = (menu) => !!user && canAccessMenu(user.role, menu);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, canSee }}>{children}</AuthContext.Provider>
