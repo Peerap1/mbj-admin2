@@ -127,7 +127,7 @@ export default function Layout() {
               </svg>
             </div>
             <div>
-              <div className="brand-name">MBJ Admin</div>
+              <div className="brand-name">MBJ FOOD</div>
               <div className="brand-sub">Management System</div>
             </div>
           </div>
